@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap - Share and Learn Skills</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* Custom styles with enhanced animations */
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #f59e0b;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        .nav-indicator {
+            position: absolute;
+            bottom: 0;
+            height: 2px;
+            background-color: var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .modal {
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-20px);
+            pointer-events: none;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+        
+        .social-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .page-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .page-section.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Enhanced hero section with gradient */
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        /* Floating animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Custom button styles */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        /* Card hover effects */
+        .skill-card {
+            transition: all 0.3s ease;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .skill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* About section image styling */
+        .about-img {
+            border-radius: 50%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: all 0.5s ease;
+        }
+        
+        .about-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        /* Text highlight effect */
+        .highlight {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+        
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 30%;
+            background: rgba(59, 130, 246, 0.2);
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: bottom right;
+            transition: transform 0.5s ease;
+        }
+        
+        .highlight:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+        
+        /* Pulse animation */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        /* Loading animation */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-blue-600 gradient-text">SkillSwap</span>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8 relative">
+                    <a href="#home" class="nav-item text-blue-600 font-medium px-1" data-page="home">Home</a>
+                    <a href="#about" class="nav-item text-gray-600 hover:text-blue-600 transition duration-150 px-1" data-page="about">About</a>
+                    <a href="#blog" class="nav-item text-gray-600 hover:text-blue-600 transition duration-150 px-1" data-page="blog">Blog</a>
+                    <a href="#contact" class="nav-item text-gray-600 hover:text-blue-600 transition duration-150 px-1" data-page="contact">Contact Us</a>
+                    
+                    <div class="relative group">
+                        <button class="text-gray-600 hover:text-blue-600 transition duration-150 focus:outline-none px-1">
+                            Settings <i class="fas fa-chevron-down text-xs ml-1"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-20">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600" onclick="openModal('signup-modal')">Sign Up</a>
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600" onclick="openModal('login-modal')">Log In</a>
+                        </div>
+                    </div>
+                    
+                    <div class="nav-indicator w-12" style="left: 0px;"></div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-blue-600 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Navigation (hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium text-blue-600 bg-blue-50" data-page="home">Home</a>
+                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50" data-page="about">About</a>
+                <a href="#blog" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50" data-page="blog">Blog</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50" data-page="contact">Contact Us</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50" onclick="openModal('signup-modal')">Sign Up</a>
+                <a href="#" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-blue-600 hover:bg-blue-50" onclick="openModal('login-modal')">Log In</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-16">
+        <!-- Home Section -->
+        <section id="home-section" class="page-section active">
+            <!-- Hero Section with Search -->
+            <div class="hero-gradient text-white py-16 md:py-24 relative overflow-hidden">
+                <div class="absolute inset-0 bg-black opacity-10"></div>
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6" data-aos="fade-down" data-aos-duration="1000">Swap Skills, Grow Together</h1>
+                    <p class="text-xl mb-10 max-w-2xl mx-auto" data-aos="fade-down" data-aos-duration="1000" data-aos-delay="200">Connect with people in your area to teach and learn valuable skills.</p>
+                    
+                    <!-- Search Bar -->
+                    <div class="bg-white rounded-lg shadow-xl p-4 md:p-6 floating" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="400">
+                        <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                            <div class="flex-1">
+                                <label for="skill" class="block text-left text-gray-700 text-sm font-medium mb-1">Search Skill</label>
+                                <div class="relative">
+                                    <input type="text" id="skill" placeholder="e.g. Guitar, Coding, Cooking" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-300">
+                                    <i class="fas fa-search absolute right-3 top-3.5 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <label for="pincode" class="block text-left text-gray-700 text-sm font-medium mb-1">Enter Pincode</label>
+                                <div class="relative">
+                                    <input type="text" id="pincode" placeholder="e.g. 90210" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-300">
+                                    <i class="fas fa-map-marker-alt absolute right-3 top-3.5 text-gray-400"></i>
+                                </div>
+                            </div>
+                            <div class="md:self-end">
+                                <button class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg transition duration-300 transform hover:-translate-y-1 pulse">
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="py-16 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-12" data-aos="fade-up">How It Works</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="text-center p-6 rounded-lg hover:shadow-lg transition-all duration-300 skill-card" data-aos="fade-up" data-aos-delay="100">
+                            <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 text-blue-600 mb-4 pulse">
+                                <i class="fas fa-search text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">Find a Skill</h3>
+                            <p class="text-gray-600">Search for skills you want to learn or find people who want to learn your skills.</p>
+                        </div>
+                        <div class="text-center p-6 rounded-lg hover:shadow-lg transition-all duration-300 skill-card" data-aos="fade-up" data-aos-delay="200">
+                            <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 text-blue-600 mb-4 pulse">
+                                <i class="fas fa-comments text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">Connect</h3>
+                            <p class="text-gray-600">Message other users and arrange a skill swap that works for both of you.</p>
+                        </div>
+                        <div class="text-center p-6 rounded-lg hover:shadow-lg transition-all duration-300 skill-card" data-aos="fade-up" data-aos-delay="300">
+                            <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 text-blue-600 mb-4 pulse">
+                                <i class="fas fa-exchange-alt text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">Swap Skills</h3>
+                            <p class="text-gray-600">Teach and learn from each other, expanding your skillset without any cost.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popular Skills Section -->
+            <div class="py-16 bg-gray-50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <h2 class="text-3xl font-bold text-center text-gray-800 mb-12" data-aos="fade-up">Popular Skills</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-lg shadow-sm p-6 text-center hover:shadow-md transition-all duration-300 skill-card" data-aos="zoom-in" data-aos-delay="100">
+                            <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 text-blue-600 mb-4">
+                                <i class="fas fa-laptop-code text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Web Development</h3>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 text-center hover:shadow-md transition-all duration-300 skill-card" data-aos="zoom-in" data-aos-delay="200">
+                            <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-green-100 text-green-600 mb-4">
+                                <i class="fas fa-utensils text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Cooking</h3>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 text-center hover:shadow-md transition-all duration-300 skill-card" data-aos="zoom-in" data-aos-delay="300">
+                            <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-yellow-100 text-yellow-600 mb-4">
+                                <i class="fas fa-language text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Languages</h3>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-sm p-6 text-center hover:shadow-md transition-all duration-300 skill-card" data-aos="zoom-in" data-aos-delay="400">
+                            <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-purple-100 text-purple-600 mb-4">
+                                <i class="fas fa-guitar text-xl"></i>
+                            </div>
+                            <h3 class="font-medium">Music</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about-section" class="page-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12" data-aos="fade-up">About SkillSwap</h2>
+                
+                <div class="bg-white rounded-lg shadow-md overflow-hidden mb-12" data-aos="fade-right">
+                    <div class="md:flex">
+                        <div class="md:flex-shrink-0 md:w-1/2">
+                            <img class="h-64 w-full object-cover md:h-full" src="about.jpg" alt="Team collaboration">
+                        </div>
+                        <div class="p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">Our Story</h3>
+                            <p class="text-gray-600 mb-4">Modern SkillSwap is founded in 2025 with a simple and more featurable mission: to create a world where knowledge sharing is accessible to everyone, regardless of their financial situation.</p>
+                            <p class="text-gray-600">We believe that everyone has valuable skills to share and that learning should be a social, collaborative experience. Our platform connects people who want to learn with those who can teach, creating meaningful exchanges that benefit both parties.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-center text-gray-800 mb-8" data-aos="fade-up">Our Team</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden text-center skill-card" data-aos="flip-left" data-aos-delay="100">
+                        <img class="h-48 w-48 object-cover about-img mx-auto mt-6" src="pic2.jpg" alt="Team member">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-1">Abhishek Pandey</h4>
+                            <p class="text-blue-600 mb-3">CEO & Founder</p>
+                            <p class="text-gray-600">Education enthusiast with 5+ years in edtech.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden text-center skill-card" data-aos="flip-left" data-aos-delay="200">
+                        <img class="h-48 w-48 object-cover about-img mx-auto mt-6" src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80" alt="Team member">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-1">Michael Chen</h4>
+                            <p class="text-blue-600 mb-3">CTO</p>
+                            <p class="text-gray-600">Tech visionary passionate about connecting people.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden text-center skill-card" data-aos="flip-left" data-aos-delay="300">
+                        <img class="h-48 w-48 object-cover about-img mx-auto mt-6" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&q=80" alt="Team member">
+                        <div class="p-6">
+                            <h4 class="text-xl font-semibold mb-1">Jessica Williams</h4>
+                            <p class="text-blue-600 mb-3">Head of Community</p>
+                            <p class="text-gray-600">Building engaged communities for over 8 years.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-center text-gray-800 mb-8" data-aos="fade-up">Our Values</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-blue-50 rounded-lg p-6 skill-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 text-blue-600 mb-4 pulse">
+                            <i class="fas fa-handshake text-xl"></i>
+                        </div>
+                        <h4 class="text-xl font-semibold mb-2">Collaboration Over Competition</h4>
+                        <p class="text-gray-700">We believe that sharing knowledge creates more value than hoarding it. When we collaborate, everyone wins.</p>
+                    </div>
+                    <div class="bg-green-50 rounded-lg p-6 skill-card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600 mb-4 pulse">
+                            <i class="fas fa-globe-americas text-xl"></i>
+                        </div>
+                        <h4 class="text-xl font-semibold mb-2">Accessibility for All</h4>
+                        <p class="text-gray-700">We're committed to making skill-sharing accessible to everyone, regardless of their background or financial situation.</p>
+                    </div>
+                    <div class="bg-purple-50 rounded-lg p-6 skill-card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-purple-100 text-purple-600 mb-4 pulse">
+                            <i class="fas fa-heart text-xl"></i>
+                        </div>
+                        <h4 class="text-xl font-semibold mb-2">Passion-Driven Learning</h4>
+                        <p class="text-gray-700">We encourage people to pursue what they're passionate about, not just what's practical or profitable.</p>
+                    </div>
+                    <div class="bg-yellow-50 rounded-lg p-6 skill-card" data-aos="fade-up" data-aos-delay="400">
+                        <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 text-yellow-600 mb-4 pulse">
+                            <i class="fas fa-shield-alt text-xl"></i>
+                        </div>
+                        <h4 class="text-xl font-semibold mb-2">Trust & Safety</h4>
+                        <p class="text-gray-700">We prioritize creating a safe environment where users can connect and share skills with confidence.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog Section -->
+        <section id="blog-section" class="page-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12" data-aos="fade-up">SkillSwap Blog</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden skill-card" data-aos="fade-right" data-aos-delay="100">
+                        <img class="h-48 w-full object-cover" src="https://images.unsplash.com/photo-1543269865-cbf427effbad?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80" alt="Blog post">
+                        <div class="p-6">
+                            <span class="text-blue-600 text-sm font-medium">Learning Tips</span>
+                            <h3 class="text-xl font-bold text-gray-800 mt-2 mb-3">10 Effective Ways to Learn a New Skill Faster</h3>
+                            <p class="text-gray-600 mb-4">Discover science-backed techniques to accelerate your learning process and master new skills in record time.</p>
+                            <div class="flex items-center">
+                                <img class="h-10 w-10 rounded-full object-cover" src="https://images.unsplash.com/photo-1568992687947-868a62a9f521?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=200&q=80" alt="Author">
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-gray-800">David Wilson</p>
+                                    <p class="text-sm text-gray-500">May 15, 2023 · 8 min read</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md overflow-hidden skill-card" data-aos="fade-left" data-aos-delay="200">
+                        <img class="h-48 w-full object-cover" src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1000&q=80" alt="Blog post">
+                        <div class="p-6">
+                            <span class="text-green-600 text-sm font-medium">Community</span>
+                            <h3 class="text-xl font-bold text-gray-800 mt-2 mb-3">Building a Skill-Sharing Community in Your Neighborhood</h3>
+                            <p class="text-gray-600 mb-4">Learn how to create a vibrant local skill-sharing community that benefits everyone involved.</p>
+                            <div class="flex items-center">
+                                <img class="h-10 w-10 rounded-full object-cover" src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=200&q=80" alt="Author">
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium text-gray-800">Emma Rodriguez</p>
+                                    <p class="text-sm text-gray-500">April 28, 2023 · 6 min read</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-gray-800 mb-6" data-aos="fade-up">All Articles</h3>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-all duration-300 skill-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="md:flex-shrink-0 md:w-32 md:h-32 mb-4 md:mb-0">
+                                <img class="h-32 w-full object-cover rounded-lg md:w-32" src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80" alt="Article thumbnail">
+                            </div>
+                            <div class="md:ml-6">
+                                <span class="text-purple-600 text-sm font-medium">Teaching Tips</span>
+                                <h4 class="text-lg font-semibold text-gray-800 mt-1 mb-2">How to Structure Your SkillSwap Sessions for Maximum Impact</h4>
+                                <p class="text-gray-600 mb-3">Learn effective strategies for planning and conducting skill-sharing sessions that deliver real value to both parties.</p>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <span>June 3, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <span>5 min read</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-all duration-300 skill-card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="md:flex-shrink-0 md:w-32 md:h-32 mb-4 md:mb-0">
+                                <img class="h-32 w-full object-cover rounded-lg md:w-32" src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80" alt="Article thumbnail">
+                            </div>
+                            <div class="md:ml-6">
+                                <span class="text-red-600 text-sm font-medium">Success Stories</span>
+                                <h4 class="text-lg font-semibold text-gray-800 mt-1 mb-2">From Coding to Cooking: How SkillSwap Changed My Career Path</h4>
+                                <p class="text-gray-600 mb-3">Read about Maria's journey from software engineer to professional chef through skill exchanges on our platform.</p>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <span>May 22, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <span>7 min read</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-all duration-300 skill-card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="md:flex-shrink-0 md:w-32 md:h-32 mb-4 md:mb-0">
+                                <img class="h-32 w-full object-cover rounded-lg md:w-32" src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&q=80" alt="Article thumbnail">
+                            </div>
+                            <div class="md:ml-6">
+                                <span class="text-indigo-600 text-sm font-medium">Product News</span>
+                                <h4 class="text-lg font-semibold text-gray-800 mt-1 mb-2">New Features: Group Sessions and Skill Badges</h4>
+                                <p class="text-gray-600 mb-3">We're excited to announce two new features that will enhance your SkillSwap experience: group skill-sharing sessions and verifiable skill badges.</p>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <span>May 10, 2023</span>
+                                    <span class="mx-2">•</span>
+                                    <span>4 min read</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact-section" class="page-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <h2 class="text-3xl font-bold text-center text-gray-800 mb-12" data-aos="fade-up">Contact Us</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center skill-card" data-aos="zoom-in" data-aos-delay="100">
+                        <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-blue-100 text-blue-600 mb-4 pulse">
+                            <i class="fas fa-map-marker-alt text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Address</h3>
+                        <p class="text-gray-600">123 Skill Street<br>San Francisco, CA 94103</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center skill-card" data-aos="zoom-in" data-aos-delay="200">
+                        <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-green-100 text-green-600 mb-4 pulse">
+                            <i class="fas fa-phone-alt text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Phone</h3>
+                        <p class="text-gray-600">+1 (555) 123-4567<br>Mon-Fri, 9am-5pm PST</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-md p-6 text-center skill-card" data-aos="zoom-in" data-aos-delay="300">
+                        <div class="inline-flex items-center justify-center h-14 w-14 rounded-full bg-purple-100 text-purple-600 mb-4 pulse">
+                            <i class="fas fa-envelope text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">Email</h3>
+                        <p class="text-gray-600">hello@skillswap.com<br>support@skillswap.com</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md overflow-hidden skill-card" data-aos="fade-up">
+                    <div class="md:flex">
+                        <div class="md:flex-1 p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6">Send us a Message</h3>
+                            <form>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div>
+                                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+                                        <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-300" placeholder="John Doe">
+                                    </div>
+                                    <div>
+                                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                        <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-300" placeholder="john@example.com">
+                                    </div>
+                                </div>
+                                <div class="mb-6">
+                                    <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                    <input type="text" id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-300" placeholder="How can we help you?">
+                                </div>
+                                <div class="mb-6">
+                                    <label for="message" class="block text-sm font-medium text-gray-700 mb-1">Your Message</label>
+                                    <textarea id="message" rows="5" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-300" placeholder="Type your message here..."></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-medium pulse">Send Message</button>
+                            </form>
+                        </div>
+                        <div class="md:flex-1">
+                            <div class="h-full w-full">
+                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d100940.17073743499!2d-122.50764020000001!3d37.7576797!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80859a6d00690021%3A0x4a501367f076adff!2sSan%20Francisco%2C%20CA%2C%20USA!5e0!3m2!1sen!2s!4v1685483882348!5m2!1sen!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center" data-aos="fade-up">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Follow Us</h3>
+                    <div class="flex justify-center space-x-6">
+                        <a href="#" class="h-12 w-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition duration-300 pulse">
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="h-12 w-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition duration-300 pulse">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="h-12 w-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition duration-300 pulse">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="h-12 w-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition duration-300 pulse">
+                            <i class="fab fa-linkedin-in text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">SkillSwap</h3>
+                    <p class="text-gray-400">Connecting people through skill sharing since 2023.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition" data-page="home">Home</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-white transition" data-page="about">About</a></li>
+                        <li><a href="#blog" class="text-gray-400 hover:text-white transition" data-page="blog">Blog</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition" data-page="contact">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Terms of Service</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Connect With Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2023 SkillSwap. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Sign Up Modal -->
+    <div id="signup-modal" class="modal fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">Create Account</h3>
+                    <button onclick="closeModal('signup-modal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="fullname" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                            <input type="text" id="fullname" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="John Doe">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="john@example.com">
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="••••••••">
+                        </div>
+                        <div>
+                            <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                            <input type="password" id="confirm-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-medium">Sign Up</button>
+                    </div>
+                </form>
+                
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-3">
+                    <a href="#" class="social-btn bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-google text-red-500 mr-2"></i> Google
+                    </a>
+                    <a href="#" class="social-btn bg-blue-700 text-white py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-linkedin-in mr-2"></i> LinkedIn
+                    </a>
+                    <a href="#" class="social-btn bg-blue-800 text-white py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-facebook-f mr-2"></i> Facebook
+                    </a>
+                </div>
+                
+                <p class="mt-6 text-center text-gray-600">
+                    Already have an account? 
+                    <a href="#" class="text-blue-600 hover:underline" onclick="closeModal('signup-modal'); openModal('login-modal');">Log In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full overflow-hidden">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">Log In</h3>
+                    <button onclick="closeModal('login-modal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" id="login-email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="john@example.com">
+                        </div>
+                        <div>
+                            <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <input type="password" id="login-password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="••••••••">
+                            <div class="mt-1 text-right">
+                                <a href="#" class="text-sm text-blue-600 hover:underline">Forgot Password?</a>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-medium">Log In</button>
+                    </div>
+                </form>
+                
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">Or continue with</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-3">
+                    <a href="#" class="social-btn bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-google text-red-500 mr-2"></i> Google
+                    </a>
+                    <a href="#" class="social-btn bg-blue-700 text-white py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-linkedin-in mr-2"></i> LinkedIn
+                    </a>
+                    <a href="#" class="social-btn bg-blue-800 text-white py-2 px-4 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-facebook-f mr-2"></i> Facebook
+                    </a>
+                </div>
+                
+                <p class="mt-6 text-center text-gray-600">
+                    Don't have an account? 
+                    <a href="#" class="text-blue-600 hover:underline" onclick="closeModal('login-modal'); openModal('signup-modal');">Sign Up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS animation library
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            mirror: false
+        });
+        
+        // Modal functionality
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+        
+        // Mobile menu functionality
+        document.getElementById('mobile-menu-button').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        
+        // Nav indicator functionality
+        const navItems = document.querySelectorAll('.nav-item');
+        const indicator = document.querySelector('.nav-indicator');
+        
+        function moveIndicator(el) {
+            indicator.style.width = `${el.offsetWidth}px`;
+            indicator.style.left = `${el.offsetLeft}px`;
+        }
+        
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                navItems.forEach(i => i.classList.remove('text-blue-600', 'font-medium'));
+                navItems.forEach(i => i.classList.add('text-gray-600', 'hover:text-blue-600'));
+                
+                item.classList.remove('text-gray-600', 'hover:text-blue-600');
+                item.classList.add('text-blue-600', 'font-medium');
+                
+                moveIndicator(item);
+            });
+            
+            item.addEventListener('mouseenter', () => {
+                const originalLeft = indicator.style.left;
+                const originalWidth = indicator.style.width;
+                
+                indicator.style.width = `${item.offsetWidth}px`;
+                indicator.style.left = `${item.offsetLeft}px`;
+                
+                item.addEventListener('mouseleave', () => {
+                    const activeItem = document.querySelector('.nav-item.text-blue-600');
+                    indicator.style.width = `${activeItem.offsetWidth}px`;
+                    indicator.style.left = `${activeItem.offsetLeft}px`;
+                }, { once: true });
+            });
+        });
+        
+        // Initialize the indicator position
+        window.addEventListener('load', () => {
+            const activeItem = document.querySelector('.nav-item.text-blue-600');
+            if (activeItem) {
+                moveIndicator(activeItem);
+            }
+        });
+        
+        // Page navigation functionality
+        const pageSections = document.querySelectorAll('.page-section');
+        const navLinks = document.querySelectorAll('[data-page]');
+        
+        function showPage(pageId) {
+            // Hide all pages
+            pageSections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show the selected page
+            document.getElementById(`${pageId}-section`).classList.add('active');
+            
+            // Update URL hash
+            window.location.hash = pageId;
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+        
+        // Set up navigation
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+                
+                // Update active nav item
+                navLinks.forEach(l => {
+                    if (l.getAttribute('data-page') === pageId) {
+                        l.classList.remove('text-gray-600', 'hover:text-blue-600');
+                        l.classList.add('text-blue-600', 'font-medium');
+                    } else {
+                        l.classList.remove('text-blue-600', 'font-medium');
+                        l.classList.add('text-gray-600', 'hover:text-blue-600');
+                    }
+                });
+                
+                // Move nav indicator
+                const activeNavItem = document.querySelector(`[data-page="${pageId}"]`);
+                moveIndicator(activeNavItem);
+                
+                // Show the page
+                showPage(pageId);
+                
+                // Close mobile menu if open
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+        
+        // Check URL hash on load
+        window.addEventListener('load', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && ['home', 'about', 'blog', 'contact'].includes(hash)) {
+                // Update active nav item
+                navLinks.forEach(l => {
+                    if (l.getAttribute('data-page') === hash) {
+                        l.classList.remove('text-gray-600', 'hover:text-blue-600');
+                        l.classList.add('text-blue-600', 'font-medium');
+                        moveIndicator(l);
+                    } else {
+                        l.classList.remove('text-blue-600', 'font-medium');
+                        l.classList.add('text-gray-600', 'hover:text-blue-600');
+                    }
+                });
+                
+                // Show the page
+                showPage(hash);
+            }
+        });
+        
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+        });
+    </script>
+</body>
+</html>
